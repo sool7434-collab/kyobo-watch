@@ -7,18 +7,15 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: kyobo-watch
-  cancel-in-progress: false
-
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python check.py
+      - name: 확인
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 check.py
       - name: 상태 저장
         run: |
           if [ -n "$(git status --porcelain state.json)" ]; then
