@@ -1,0 +1,30 @@
+name: kyobo-watch
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kyobo-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python check.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: 상태 저장
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add state.json
+            git commit -m "update state"
+            git push
+          fi
